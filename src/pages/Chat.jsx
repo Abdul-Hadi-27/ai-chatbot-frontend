@@ -221,8 +221,9 @@ const Chat = () => {
         <header className="flex h-[72px] shrink-0 items-center justify-between border-b border-[#30354c] bg-[#1d2136]/95 px-4 backdrop-blur sm:px-6 md:px-8">
           <div className="flex items-center gap-3">
             <button onClick={() => setSidebarOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl border border-[#e8eaf0] text-[#70768a] md:hidden"><Menu size={20} /></button>
-            <div>
-              <h1 className="text-sm font-semibold text-[#edf0f7]">Nora AI</h1>
+            <div className="min-w-0">
+              <h1 className="hidden text-sm font-semibold text-[#edf0f7] sm:block">Nora AI</h1>
+              <h1 className="truncate text-sm font-semibold text-[#edf0f7] sm:hidden">Welcome, {user?.firstName || "there"}!</h1>
               <div className="mt-1 flex items-center gap-1.5 text-xs text-[#858b9e]"><span className="h-1.5 w-1.5 rounded-full bg-[#67bf8c]" /> Online</div>
             </div>
           </div>
@@ -230,13 +231,15 @@ const Chat = () => {
 
         <section className="relative flex min-h-0 flex-1 flex-col">
           {messages.length === 0 ? (
-            <div className="flex flex-1 items-center justify-center overflow-y-auto px-5 pb-28 pt-8">
+            <div className="flex min-h-0 flex-1 items-start justify-start overflow-y-auto px-4 py-6 sm:items-center sm:justify-center sm:px-5 sm:py-8">
               <div className="w-full max-w-[760px] text-center">
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#ededfb] text-[#6264dc] shadow-[0_10px_30px_rgba(98,100,220,.10)]">
                   <Bot size={27} />
                 </div>
-                <h2 className="mt-5 text-2xl font-semibold tracking-tight text-[#f1f3f9] sm:text-[30px]">How can I help you today?</h2>
-                <p className="mt-2 text-sm text-[#969daf]">Ask a question or start with one of these ideas.</p>
+                <h2 className="mt-5 break-words text-xl font-semibold leading-tight tracking-tight text-[#f1f3f9] sm:text-[30px]">
+                  Welcome, {user?.firstName || "there"}!
+                </h2>
+                <p className="mt-2 text-sm text-[#969daf]">How can I help you today? Ask a question or start with one of these ideas.</p>
                 <div className="mt-8 grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
                   {suggestions.map((suggestion) => (
                     <button key={suggestion.title} onClick={() => setInput(suggestion.text)} className="group rounded-2xl border border-[#343a52] bg-[#1d2136] p-4 transition hover:-translate-y-0.5 hover:border-[#6264dc] hover:bg-[#242940]">
