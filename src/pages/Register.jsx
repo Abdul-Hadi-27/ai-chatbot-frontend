@@ -2,22 +2,27 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Bot, LockKeyhole, Mail, User } from "lucide-react";
-import { clearAuthError, register } from "../store/slices/authSlice";
+import { toast } from "react-toastify";
+import { register } from "../store/slices/authSlice";
 
 const Register = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { status, error } = useSelector((state) => state.auth);
+  const { status } = useSelector((state) => state.auth);
   const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "" });
 
   const submit = async (event) => {
     event.preventDefault();
     const result = await dispatch(register(form));
-    if (register.fulfilled.match(result)) navigate("/chat");
+    if (register.fulfilled.match(result)) {
+      toast.success("Account created successfully");
+      navigate("/chat");
+    } else {
+      toast.error(result.payload || "Unable to create account");
+    }
   };
 
   const update = (event) => {
-    dispatch(clearAuthError());
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
   };
 
@@ -45,7 +50,6 @@ const Register = () => {
           <h2 className="text-3xl font-semibold tracking-tight text-[#f1f3f9]">Create account</h2>
           <p className="mt-2 text-sm text-[#969daf]">Set up your personal AI workspace.</p>
           <form onSubmit={submit} className="mt-7 space-y-4">
-            {error && <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">{error}</div>}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {[["firstName", "First name"], ["lastName", "Last name"]].map(([name, label]) => (
                 <label key={name} className="block">
@@ -73,6 +77,7 @@ const Register = () => {
                 <input name="password" type="password" required minLength={6} value={form.password} onChange={update} placeholder="At least 6 characters"
                   className="h-12 w-full rounded-xl border border-[#3a4058] bg-[#242940] pl-11 pr-4 text-sm text-[#edf0f7] outline-none transition placeholder:text-[#7f8599] focus:border-[#7779df] focus:ring-4 focus:ring-[#7779df]/10" />
               </div>
+              <span className="mt-1.5 block text-xs text-[#858b9e]">Must be at least 6 characters.</span>
             </label>
             <button disabled={status === "loading"} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#6264dc] text-sm font-semibold text-white shadow-[0_10px_24px_rgba(98,100,220,0.22)] transition hover:bg-[#5658c9] disabled:opacity-60">
               {status === "loading" ? "Creating account..." : "Create account"} <ArrowRight size={17} />

@@ -40,12 +40,23 @@ const Chat = () => {
   const endRef = useRef(null);
 
   useEffect(() => {
-    dispatch(fetchChats());
+    dispatch(fetchChats()).then((result) => {
+      if (fetchChats.rejected.match(result)) {
+        toast.error(result.payload || "Could not load conversations");
+      }
+    });
   }, [dispatch]);
 
   useEffect(() => {
-    if (chatId) dispatch(fetchChat(chatId));
-    else dispatch(startNewChat());
+    if (chatId) {
+      dispatch(fetchChat(chatId)).then((result) => {
+        if (fetchChat.rejected.match(result)) {
+          toast.error(result.payload || "Could not load conversation");
+        }
+      });
+    } else {
+      dispatch(startNewChat());
+    }
   }, [chatId, dispatch]);
 
   useEffect(() => {
@@ -62,6 +73,8 @@ const Chat = () => {
     const result = await dispatch(sendMessage({ message: text, chatId: activeChatId }));
     if (sendMessage.fulfilled.match(result)) {
       navigate(`/chat/${result.payload.chatId}`);
+    } else {
+      toast.error(result.payload || "Message could not be sent");
     }
   };
 
@@ -106,8 +119,13 @@ const Chat = () => {
   };
 
   const handleLogout = async () => {
-    await dispatch(logout());
-    navigate("/login");
+    const result = await dispatch(logout());
+    if (logout.fulfilled.match(result)) {
+      toast.success("Signed out successfully");
+      navigate("/login");
+    } else {
+      toast.error(result.payload || "Unable to sign out");
+    }
   };
 
   const suggestions = [

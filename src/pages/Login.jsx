@@ -2,22 +2,27 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Bot, LockKeyhole, Mail } from "lucide-react";
-import { clearAuthError, login } from "../store/slices/authSlice";
+import { toast } from "react-toastify";
+import { login } from "../store/slices/authSlice";
 
 const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { status, error } = useSelector((state) => state.auth);
+  const { status } = useSelector((state) => state.auth);
   const [form, setForm] = useState({ email: "", password: "" });
 
   const submit = async (event) => {
     event.preventDefault();
     const result = await dispatch(login(form));
-    if (login.fulfilled.match(result)) navigate("/chat");
+    if (login.fulfilled.match(result)) {
+      toast.success("Signed in successfully");
+      navigate("/chat");
+    } else {
+      toast.error(result.payload || "Unable to sign in");
+    }
   };
 
   const update = (event) => {
-    dispatch(clearAuthError());
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
   };
 
@@ -50,7 +55,6 @@ const Login = () => {
           <p className="mt-2 text-sm text-[#969daf]">Sign in to continue to your workspace.</p>
 
           <form onSubmit={submit} className="mt-8 space-y-5">
-            {error && <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">{error}</div>}
             <label className="block">
               <span className="mb-2 block text-sm font-medium text-[#cfd3df]">Email address</span>
               <div className="relative">
@@ -63,9 +67,10 @@ const Login = () => {
               <span className="mb-2 block text-sm font-medium text-[#cfd3df]">Password</span>
               <div className="relative">
                 <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a1a7b7]" size={18} />
-                <input name="password" type="password" required value={form.password} onChange={update} placeholder="Enter your password"
+                <input name="password" type="password" required minLength={6} value={form.password} onChange={update} placeholder="At least 6 characters"
                   className="h-12 w-full rounded-xl border border-[#3a4058] bg-[#242940] pl-11 pr-4 text-sm text-[#edf0f7] outline-none transition placeholder:text-[#7f8599] focus:border-[#7779df] focus:ring-4 focus:ring-[#7779df]/10" />
               </div>
+              <span className="mt-1.5 block text-xs text-[#858b9e]">Must be at least 6 characters.</span>
             </label>
             <button disabled={status === "loading"} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#6264dc] text-sm font-semibold text-white shadow-[0_10px_24px_rgba(98,100,220,0.22)] transition hover:bg-[#5658c9] disabled:opacity-60">
               {status === "loading" ? "Signing in..." : "Sign in"} <ArrowRight size={17} />

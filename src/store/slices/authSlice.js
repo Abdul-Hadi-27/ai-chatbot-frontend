@@ -37,9 +37,16 @@ export const register = createAsyncThunk(
   },
 );
 
-export const logout = createAsyncThunk("auth/logout", async () => {
-  await API.post("/auth/logout");
-});
+export const logout = createAsyncThunk(
+  "auth/logout",
+  async (_, { rejectWithValue }) => {
+    try {
+      await API.post("/auth/logout");
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || "Unable to sign out");
+    }
+  },
+);
 
 const authSlice = createSlice({
   name: "auth",
