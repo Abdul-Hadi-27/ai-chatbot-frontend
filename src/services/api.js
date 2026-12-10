@@ -1,9 +1,9 @@
-import axios from "axios"
 
-const API=axios.create({
-    baseURL:"http://localhost:3000/api",
-    withCredentials:true
-})
+import axios from "axios";
 
+const API = axios.create({
+  baseURL: "https://ai-chatbot-backend-lo5k.onrender.com/api",
+  withCredentials: true,
+});
 
-export default API
+export default API;
