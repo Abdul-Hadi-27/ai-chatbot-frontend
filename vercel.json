@@ -2,8 +2,8 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/"
+      "source": "/api/:path*",
+      "destination": "https://ai-chatbot-backend-lo5k.onrender.com/api/:path*"
     }
   ]
 }
